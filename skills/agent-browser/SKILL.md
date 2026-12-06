@@ -49,3 +49,18 @@ Run `agent-browser skills list` to see everything available on the installed ver
 - Accessibility-tree snapshots with element refs for reliable interaction
 - Sessions, authentication vault, state persistence, video recording
 - Specialized skills for Electron apps, Slack, exploratory testing, cloud providers
+
+## Règles locales
+
+- Se brancher sur le navigateur Chrome déjà ouvert de l'utilisateur par son port de debug : chaque commande porte `--cdp 9224`.
+- Ne jamais créer ni charger de fichier d'état ou de cookies : `state save`, `state load`, `--session-name`, `--profile`, `--state` et `auth save` sont interdits. La session connectée vient du Chrome ouvert.
+- Ne jamais lire, taper ni recopier un mot de passe. Si une page demande de se connecter, s'arrêter et le dire à l'utilisateur.
+- Lecture seule sur tout site de production : aucun clic qui enregistre, aucun formulaire, aucune suppression sans accord explicite.
+- Aucun envoi de message, aucun achat, aucun captcha contourné.
+- Ne pas fermer le navigateur de l'utilisateur ni ses onglets : ouvrir un onglet neuf avec `tab new` et ne fermer que celui-là avec `tab close`. Jamais `close` ni `close --all`.
+- Ne pas lancer `agent-browser install` ni télécharger un navigateur sans accord.
+
+## Amélioration continue
+
+- **Quand noter** : quand l'utilisateur corrige un résultat de ce skill ou change sa façon de faire, ajouter une ligne datée dans `references/retours.md` (ce qui a été corrigé, la règle à suivre ensuite).
+- **Relire** : `references/retours.md` avant chaque usage du skill.
