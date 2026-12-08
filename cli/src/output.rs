@@ -5400,6 +5400,9 @@ Options:
                              (or --auto-connect false; overrides AGENT_BROWSER_AUTO_CONNECT)
   --cdp <port|url>           Connect via CDP or Firefox WebDriver BiDi; root query
                              slash is optional, Firefox accepts ?devtools=<port>
+                             Remote ws://, wss://, http://, and https:// targets honor
+                             HTTPS_PROXY, HTTP_PROXY, and NO_PROXY through an HTTP CONNECT
+                             tunnel; SOCKS proxies are not supported.
   --cdp-headers <json>       Headers for --cdp discovery and handshake, e.g. Authorization
                              (or AGENT_BROWSER_CDP_HEADERS env)
   --pin-tab                  Pin the session to its bound tab (CDP only; Firefox
@@ -5415,6 +5418,8 @@ Options:
   --content-boundaries       Wrap page output in boundary markers (or AGENT_BROWSER_CONTENT_BOUNDARIES)
   --max-output <chars>       Truncate page output to N chars (or AGENT_BROWSER_MAX_OUTPUT)
                              Invalid values warn and leave the existing output limit unchanged.
+  --max-sessions <n>         Refuse to start a new session daemon when n are running in the socket directory (0 = unlimited)
+                             (or AGENT_BROWSER_MAX_SESSIONS)
   --allowed-domains <list>   Restrict network domains and non-HTTP document navigation; must list at least one; rejects CDP, auto-connect, profiles, restore/state replay, direct-page providers, unsafe startup args, iOS/Safari/Ladybird (or AGENT_BROWSER_ALLOWED_DOMAINS)
   --capture <list>           Record the session as it runs; only flow is supported (or AGENT_BROWSER_CAPTURE)
                              On a running session without capture, passing it relaunches with capture on
@@ -5557,6 +5562,7 @@ Environment:
   AGENT_BROWSER_IOS_UDID         Default iOS device UDID
   AGENT_BROWSER_CONTENT_BOUNDARIES Wrap page output in boundary markers
   AGENT_BROWSER_MAX_OUTPUT       Max characters for page output
+  AGENT_BROWSER_MAX_SESSIONS     Max live session daemons per socket directory (default: unlimited; 0 = unlimited)
   AGENT_BROWSER_ALLOWED_DOMAINS  Comma-separated allowed domain patterns; an empty value is rejected; requires a fresh controllable browser context without profile/session startup args, restore/state replay, or direct-page provider plugins
   AGENT_BROWSER_ACTION_POLICY    Path to action policy JSON file
   AGENT_BROWSER_CONFIRM_ACTIONS  Action categories requiring confirmation
@@ -5570,9 +5576,12 @@ Environment:
                                 and AGENT_BROWSER_PROVIDER and require an owned Obscura process.
   OBSCURA_ALLOW_PRIVATE_NETWORK Allow Obscura to access local/private pages (set before launch)
   AGENT_BROWSER_OBSCURA_STEALTH  Run the Obscura engine in stealth mode (consistent fingerprint, tracker blocking)
-  HTTP_PROXY / HTTPS_PROXY       Standard proxy env vars (fallback if AGENT_BROWSER_PROXY not set)
-  ALL_PROXY                      SOCKS proxy (fallback for proxy)
-  NO_PROXY                       Bypass proxy for hosts (fallback for proxy-bypass)
+  HTTP_PROXY / HTTPS_PROXY       Standard proxy env vars (fallback if AGENT_BROWSER_PROXY not set;
+                                 also route remote --cdp connections)
+  ALL_PROXY                      Generic proxy fallback; --cdp tunnels only through an http://
+                                 proxy, so SOCKS applies to browser launch alone
+  NO_PROXY                       Bypass proxy for hosts (fallback for proxy-bypass; also applies
+                                 to remote --cdp connections)
   AGENT_BROWSER_SCREENSHOT_DIR   Default screenshot output directory
   AGENT_BROWSER_SCREENSHOT_QUALITY JPEG quality 0-100
   AGENT_BROWSER_SCREENSHOT_FORMAT Screenshot format: png, jpeg
